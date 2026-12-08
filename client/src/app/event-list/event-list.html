@@ -15,14 +15,19 @@
   </label>
 </div>
 
-@if (loading()) {
+@if (loading() && events().length === 0) {
   <p>Loading events…</p>
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
   <app-event-summary [events]="events()" />
 
-  <p class="count">{{ visibleEvents().length }} of {{ events().length }} events</p>
+  <p class="count">
+    {{ events().length }} {{ events().length === 1 ? 'event' : 'events' }}
+    @if (search()) {
+      matching "{{ search() }}"
+    }
+  </p>
 
   <h2>Upcoming</h2>
   <div class="grid">

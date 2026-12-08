@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CampusEvent } from './campus-event';
 
@@ -11,8 +11,13 @@ const API_URL = 'http://localhost:3000/api';
 export class EventApi {
   private http = inject(HttpClient);
 
-  getAll(): Observable<CampusEvent[]> {
-    return this.http.get<CampusEvent[]>(`${API_URL}/events`);
+  // With search text, sends GET /api/events?q=<text>; the server does the filtering.
+  getAll(search = ''): Observable<CampusEvent[]> {
+    let params = new HttpParams();
+    if (search.trim()) {
+      params = params.set('q', search.trim());
+    }
+    return this.http.get<CampusEvent[]>(`${API_URL}/events`, { params });
   }
 
   getOne(id: number): Observable<CampusEvent> {

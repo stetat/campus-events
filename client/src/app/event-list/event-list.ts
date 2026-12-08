@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
 import { EventCard } from '../event-card/event-card';
@@ -21,12 +23,10 @@ export class EventList {
   search = signal('');
   sortBy = signal<SortBy>('date');
 
-  // Filter by search, then sort a COPY of the filtered array.
+  // The server already filtered by the search text; here we only sort a COPY.
   visibleEvents = computed(() => {
-    const q = this.search().toLowerCase();
     const sortBy = this.sortBy();
-    const filtered = this.events().filter((e) => e.title.toLowerCase().includes(q));
-    return [...filtered].sort((a, b) =>
+    return [...this.events()].sort((a, b) =>
       sortBy === 'title' ? a.title.localeCompare(b.title) : a.date.localeCompare(b.date),
     );
   });
@@ -41,16 +41,30 @@ export class EventList {
   );
 
   constructor() {
-    this.api.getAll().subscribe({
-      next: (events) => {
+    // toObservable turns the search signal into a stream: it emits the current
+    // text once at the start, and again every time the user changes it.
+    toObservable(this.search)
+      .pipe(
+        tap(() => this.loading.set(true)),
+        // switchMap: for every new search text, start a new request and
+        // CANCEL the previous one if it has not answered yet. So an old,
+        // slow answer ("par") can never overwrite a newer one ("party").
+        switchMap((q) =>
+          this.api.getAll(q).pipe(
+            tap(() => this.error.set(null)),
+            // Handle the error inside, so one failed request does not stop the search for good.
+            catchError(() => {
+              this.error.set('Could not load events. Is the server running?');
+              return of([] as CampusEvent[]);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((events) => {
         this.events.set(events);
         this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Could not load events. Is the server running?');
-        this.loading.set(false);
-      },
-    });
+      });
   }
 
   onSortChange(value: string) {
