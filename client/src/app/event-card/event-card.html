@@ -1,16 +1,7 @@
-<article class="card" [class.favourite]="favourite()">
-  <p class="date">
-    @if (favourite()) {
-      <span class="star" aria-label="Favourite">★</span>
-    }
-    {{ event().date | date: 'EEE d MMM y, HH:mm' }}
-  </p>
-  <h2>{{ event().title }}</h2>
+<article class="card">
+  <p class="date">{{ event().date | date: 'EEE d MMM, HH:mm' }}</p>
+  <h2>
+    <a [routerLink]="['/events', event().id]">{{ event().title }}</a>
+  </h2>
   <p class="meta">{{ event().location }} · {{ event().capacity }} places</p>
-  @if (event().description) {
-    <p>{{ event().description }}</p>
-  }
-  <button type="button" (click)="toggleFavourite.emit(event())">
-    {{ favourite() ? '★ Remove from favourites' : '☆ Add to favourites' }}
-  </button>
 </article>

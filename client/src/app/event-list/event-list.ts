@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CampusEvent } from '../campus-event';
+import { EventApi } from '../event-api';
 import { EventCard } from '../event-card/event-card';
 import { EventSummary } from '../event-summary/event-summary';
 
@@ -12,68 +13,13 @@ type SortBy = 'date' | 'title';
   templateUrl: './event-list.html',
 })
 export class EventList {
-  events = signal<CampusEvent[]>([
-    {
-      id: 1,
-      title: 'Welcome party for Erasmus students',
-      description: 'Meet the other exchange students, eat pizza and get your welcome pack.',
-      date: '2026-10-15T18:00',
-      location: 'Main hall, building A',
-      capacity: 120,
-    },
-    {
-      id: 2,
-      title: 'Hackathon: apps for the city',
-      description: 'Build an app that makes life in Kraków easier.',
-      date: '2026-11-07T09:00',
-      location: 'Lab 204',
-      capacity: 40,
-    },
-    {
-      id: 3,
-      title: 'Board game night',
-      description: '',
-      date: '2026-10-22T19:00',
-      location: 'Student club',
-      capacity: 30,
-    },
-    {
-      id: 4,
-      title: 'Christmas market trip',
-      description: 'A guided evening walk through the market on the Main Square.',
-      date: '2026-12-05T17:00',
-      location: 'Meeting point: main gate',
-      capacity: 25,
-    },
-    {
-      id: 5,
-      title: 'Intro to Angular workshop',
-      description: 'Components, signals and templates in two hours.',
-      date: '2026-12-10T14:00',
-      location: 'Lab 105',
-      capacity: 20,
-    },
-    {
-      id: 6,
-      title: 'Career fair',
-      description: 'Talk to companies looking for interns and junior developers.',
-      date: '2027-01-14T10:00',
-      location: 'Sports hall',
-      capacity: 300,
-    },
-    {
-      id: 7,
-      title: 'Autumn film evening',
-      description: '',
-      date: '2026-09-30T20:00',
-      location: 'Aula, building B',
-      capacity: 80,
-    },
-  ]);
+  private api = inject(EventApi);
 
+  events = signal<CampusEvent[]>([]);
+  loading = signal(true);
+  error = signal<string | null>(null);
   search = signal('');
   sortBy = signal<SortBy>('date');
-  favourites = signal<number[]>([]);
 
   // Filter by search, then sort a COPY of the filtered array.
   visibleEvents = computed(() => {
@@ -94,16 +40,17 @@ export class EventList {
     this.visibleEvents().filter((e) => new Date(e.date).getTime() < Date.now()),
   );
 
-  favouriteCount = computed(() => this.favourites().length);
-
-  isFavourite(id: number): boolean {
-    return this.favourites().includes(id);
-  }
-
-  toggleFavourite(event: CampusEvent) {
-    this.favourites.update((ids) =>
-      ids.includes(event.id) ? ids.filter((id) => id !== event.id) : [...ids, event.id],
-    );
+  constructor() {
+    this.api.getAll().subscribe({
+      next: (events) => {
+        this.events.set(events);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load events. Is the server running?');
+        this.loading.set(false);
+      },
+    });
   }
 
   onSortChange(value: string) {

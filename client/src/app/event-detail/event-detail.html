@@ -1,0 +1,12 @@
+<a routerLink="/">← All events</a>
+
+@if (event(); as e) {
+  <h1>{{ e.title }}</h1>
+  <p class="meta">{{ e.date | date: 'EEEE d MMMM y, HH:mm' }} · {{ e.location }}</p>
+  <p>{{ e.description }}</p>
+  <p class="meta">Capacity: {{ e.capacity }} people</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <p>Loading…</p>
+}

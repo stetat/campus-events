@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { EventList } from './event-list/event-list';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [EventList],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

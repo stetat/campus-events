@@ -19,10 +19,11 @@ h2 {
   color: #666;
   font-size: 0.875rem;
 }
-.card.favourite {
-  border: 2px solid #e0a800;
-  background: #fffbea;
+h2 a {
+  color: inherit;
+  text-decoration: none;
 }
-.star {
-  color: #e0a800;
+h2 a:hover {
+  color: #0a4a96;
+  text-decoration: underline;
 }
