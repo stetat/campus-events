@@ -15,13 +15,13 @@ Name: Darkhan
 
 ![The list after stopping the server: the error message is shown instead of an empty page](report/lab04-screenshots/t1-error)
 
-![The CORS error in the console while the cors(...) line was removed](report/lab04-screenshots/t1-cors-console)
+![With the cors(...) line removed and "Disable cache" ticked: the requests to /api/events and /api/stats fail with a CORS error, and the page shows "Could not load events"](report/lab04-screenshots/t1-cors-console)
 
 **Why does the browser block the request without `cors(...)`, while opening the same URL directly in a tab works?**
 The Angular page runs on `http://localhost:4200` and the API on `http://localhost:3000`. A different port means a different origin. Because of the same-origin policy, a page's JavaScript may only read responses from another origin if the server allows it with an `Access-Control-Allow-Origin` header. Without `cors(...)` the server does not send that header, so the browser hides the response from the page. When I open the URL directly in a tab, no page from another origin is reading it. I am just visiting the API itself, so the same-origin rule does not apply.
 
 **In the Network tab, what were the status code and the time of the request to /api/events?**
-Status `200 OK`, time **[measure] ms** (measured with "Disable cache" ticked). On a normal reload I first got `304 Not Modified` (screenshot above): Chrome still had the list in its cache and only asked the server whether it had changed. This also explains why my first CORS test showed no error: the 304 answer reused the cached `Access-Control-Allow-Origin` header. With "Disable cache" ticked, the CORS error appeared.
+Status `200 OK`, time **28 ms** (measured with "Disable cache" ticked). On a normal reload I first got `304 Not Modified` (screenshot above): Chrome still had the list in its cache and only asked the server whether it had changed. This also explains why my first CORS test showed no error: the 304 answer reused the cached `Access-Control-Allow-Origin` header. With "Disable cache" ticked, the CORS error appeared.
 
 ---
 
