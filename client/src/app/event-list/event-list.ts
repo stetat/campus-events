@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
 import { EventCard } from '../event-card/event-card';
@@ -54,6 +54,10 @@ export class EventList {
     // text once at the start, and again every time the user changes it.
     toObservable(this.search)
       .pipe(
+        // Wait until the user has stopped typing for 300 ms, then pass on only the last text.
+        debounceTime(300),
+        // Skip the request if the text is the same as last time (e.g. "abc" -> "ab" -> "abc" within 300 ms).
+        distinctUntilChanged(),
         tap(() => this.loading.set(true)),
         // switchMap: for every new search text, start a new request and
         // CANCEL the previous one if it has not answered yet. So an old,
