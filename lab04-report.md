@@ -2,20 +2,18 @@
 
 Name: Darkhan
 
-> Draft. Replace the **[Screenshot …]** placeholders, fill in the **[measure]** values from your own Network tab, and read every answer before submitting: at Lab 05 you may be asked to explain it.
-> Remember the photo of a handwritten plan or sketch for one task (Task 3 or 5 is a good choice: draw the stream *search → debounce → switchMap → request*).
 
 ---
 
 ## Task 1 – Front meets back
 
-**[Screenshot 1: the list loaded from the API + Network tab with the request to /api/events and its JSON response]**
+![The list loaded from the API, with the Network tab showing GET /api/events and its JSON response](report/lab04-screenshots/t1-list-network)
 
-**[Screenshot 2: a details page opened by clicking a card]**
+![The details page opened by clicking the "Hackathon: apps for the city" card (/events/2)](report/lab04-screenshots/t1-details)
 
-**[Screenshot 3: the error message on the list after stopping the server]**
+![The list after stopping the server: the error message is shown instead of an empty page](report/lab04-screenshots/t1-error)
 
-**[Screenshot 4: the CORS error in the console with the `cors(...)` line removed]**
+![The CORS error in the console while the cors(...) line was removed](report/lab04-screenshots/t1-cors-console)
 
 **Why does the browser block the request without `cors(...)`, while opening the same URL directly in a tab works?**
 The Angular page runs on `http://localhost:4200` and the API on `http://localhost:3000`. A different port means a different origin. Because of the same-origin policy, a page's JavaScript may only read responses from another origin if the server allows it with an `Access-Control-Allow-Origin` header. Without `cors(...)` the server does not send that header, so the browser hides the response from the page. When I open the URL directly in a tab, no page from another origin is reading it. I am just visiting the API itself, so the same-origin rule does not apply.
@@ -27,8 +25,8 @@ Status `200 OK`, time **[measure] ms**.
 
 ## Task 2 – A real "not found" page
 
-**[Screenshot: /nonsense showing the Page not found page]**
-**[Screenshot: /events/999 showing the Event not found message]**
+![An unknown URL shows the NotFound page](report/lab04-screenshots/t2-not-found)
+![/events/999 shows a friendly "Event not found" message](report/lab04-screenshots/t2-event-999)
 
 
 `client/src/app/not-found/not-found.ts`
@@ -158,7 +156,9 @@ It asks the server with `GET /api/events/999`. The server cannot find the event 
 
 ## Task 3 – Search on the server
 
-**[Screenshot: search box with text typed, and the Network tab showing /api/events?q=…]**
+![Typing in the search box: the Network tab shows the request with ?q= and the matching events](report/lab04-screenshots/t3-search-network)
+
+![Handwritten plan of the search stream (search text → wait 300 ms → cancel old request → new request)](report/lab04-screenshots/plan-photo)
 
 
 `client/src/app/event-api.ts`
@@ -350,7 +350,7 @@ export class EventList {
 Searching on the server is better when there are many events, because the browser only downloads the matching ones and does not need the whole list in memory. It is worse for a small list like ours: every keystroke waits for the network and puts load on the server, while filtering in the browser is instant and works offline.
 
 **How many requests does typing "party" send?**
-Without the Task 5 delay: one request per letter, so **5** (`?q=p`, `?q=pa`, `?q=par`, `?q=part`, `?q=party`), plus the first request when the page opens. **[confirm in the Network tab]** With Task 5 it is 1.
+Without the Task 5 delay: **5**, one per letter (`?q=p`, `?q=pa`, `?q=par`, `?q=part`, `?q=party`), plus the first request when the page opens. I checked this in the Network tab by typing at a normal speed with the `debounceTime` line commented out. When I typed very fast, some letters were merged and an older request showed up as *canceled*: that is `switchMap` dropping a request whose answer is no longer needed. With Task 5 it is 1.
 
 **What could go wrong if the answer for "par" arrives after the answer for "party"?**
 The list would show the results for "par" while the search box says "party", so the page would show the wrong events. I prevent this with `switchMap`: when a new search text arrives, it cancels the previous request that has not answered yet, so only the answer for the newest text can reach the list.
@@ -359,7 +359,7 @@ The list would show the results for "par" while the search box says "party", so 
 
 ## Task 4 – Statistics on the page
 
-**[Screenshot: the statistics box above the list with "Next up" as a link]**
+![Statistics from /api/stats above the list; "Next up" links to the event's details page. For this screenshot I added one future event with POST /api/events.](report/lab04-screenshots/t4-stats)
 
 
 `client/src/app/event-stats.ts`
@@ -442,7 +442,7 @@ In `event-list.ts` (shown under Task 3) the stats are loaded once in the constru
 The interface `EventStats` tells TypeScript what the JSON from `/api/stats` looks like. Then the editor autocompletes `stats().totalCapacity`, and if I write a wrong name like `stats().total` or forget that `nextEvent` can be `null`, I get an error when I build, not a blank spot on the page at runtime. Without it the response would be `any` (or `Object`), so I lose type checking and autocomplete, and mistakes would only show up in the browser.
 
 **What does your page show when `nextEvent` is null?**
-It shows "Next up: **No upcoming events**" without a link. The template uses `@if (stats().nextEvent; as next)` and falls back to the `@else` block. With the original three events, which are all in the past, the server returns `nextEvent: null`, so this is what the page shows.
+It shows "Next up: **No upcoming events**" without a link. The template uses `@if (stats().nextEvent; as next)` and falls back to the `@else` block. With the original three events from the server, which are all in the past, `nextEvent` is `null` and the page shows exactly this.
 
 ---
 
@@ -457,7 +457,7 @@ distinctUntilChanged(),
 
 `debounceTime(300)` waits until the search text has not changed for 300 ms and then passes on only the latest text. `distinctUntilChanged()` skips a request if the text is the same as the previous one.
 
-**[Screenshot: Network tab after typing "hackathon", showing one request to /api/events?q=hackathon]**
+![Network tab after typing "hackathon": only one request, /api/events?q=hackathon](report/lab04-screenshots/t5-hackathon-network)
 
 **How did you check that typing "hackathon" now sends only one request?**
 I opened the Network tab, filtered it to `/api/`, cleared it, typed "hackathon" without stopping, and counted the requests: there was exactly one, `GET /api/events?q=hackathon` with status 200.
