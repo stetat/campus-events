@@ -7,7 +7,9 @@ Name: Darkhan
 
 ## Task 1 – Front meets back
 
-![The list loaded from the API, with the Network tab showing GET /api/events and its JSON response](report/lab04-screenshots/t1-list-network)
+![Network tab: GET /api/events and its JSON response from the server](report/lab04-screenshots/t1-list-network)
+
+![Headers of the same request. On a normal reload Chrome answered 304 Not Modified: it revalidated its cached copy with the ETag instead of downloading the list again.](report/lab04-screenshots/t1-headers-304)
 
 ![The details page opened by clicking the "Hackathon: apps for the city" card (/events/2)](report/lab04-screenshots/t1-details)
 
@@ -19,7 +21,7 @@ Name: Darkhan
 The Angular page runs on `http://localhost:4200` and the API on `http://localhost:3000`. A different port means a different origin. Because of the same-origin policy, a page's JavaScript may only read responses from another origin if the server allows it with an `Access-Control-Allow-Origin` header. Without `cors(...)` the server does not send that header, so the browser hides the response from the page. When I open the URL directly in a tab, no page from another origin is reading it. I am just visiting the API itself, so the same-origin rule does not apply.
 
 **In the Network tab, what were the status code and the time of the request to /api/events?**
-Status `200 OK`, time **[measure] ms**.
+Status `200 OK`, time **[measure] ms** (measured with "Disable cache" ticked). On a normal reload I first got `304 Not Modified` (screenshot above): Chrome still had the list in its cache and only asked the server whether it had changed. This also explains why my first CORS test showed no error: the 304 answer reused the cached `Access-Control-Allow-Origin` header. With "Disable cache" ticked, the CORS error appeared.
 
 ---
 
@@ -156,7 +158,9 @@ It asks the server with `GET /api/events/999`. The server cannot find the event 
 
 ## Task 3 – Search on the server
 
-![Typing in the search box: the Network tab shows the request with ?q= and the matching events](report/lab04-screenshots/t3-search-network)
+![Typing "board" in the search box sends GET /api/events?q=board to the server](report/lab04-screenshots/t3-search-network)
+
+![The server's answer contains only the matching event](report/lab04-screenshots/t3-search-response)
 
 ![Handwritten plan of the search stream (search text → wait 300 ms → cancel old request → new request)](report/lab04-screenshots/plan-photo)
 
