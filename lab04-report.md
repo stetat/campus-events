@@ -1,11 +1,11 @@
-# Lab 04 homework – Loading, errors and a smarter search
+# Lab 04 homework: Loading, errors and a smarter search
 
 Name: Darkhan
 
 
 ---
 
-## Task 1 – Front meets back
+## Task 1: Front meets back
 
 ![Network tab: GET /api/events and its JSON response from the server](report/lab04-screenshots/t1-list-network)
 
@@ -25,7 +25,7 @@ Status `200 OK`, time **28 ms** (measured with "Disable cache" ticked). On a nor
 
 ---
 
-## Task 2 – A real "not found" page
+## Task 2: A real "not found" page
 
 ![An unknown URL shows the NotFound page](report/lab04-screenshots/t2-not-found)
 ![/events/999 shows a friendly "Event not found" message](report/lab04-screenshots/t2-event-999)
@@ -156,7 +156,7 @@ It asks the server with `GET /api/events/999`. The server cannot find the event 
 
 ---
 
-## Task 3 – Search on the server
+## Task 3: Search on the server
 
 ![Typing "board" in the search box sends GET /api/events?q=board to the server](report/lab04-screenshots/t3-search-network)
 
@@ -361,7 +361,7 @@ The list would show the results for "par" while the search box says "party", so 
 
 ---
 
-## Task 4 – Statistics on the page
+## Task 4: Statistics on the page
 
 ![Statistics from /api/stats above the list; "Next up" links to the event's details page. For this screenshot I added one future event with POST /api/events.](report/lab04-screenshots/t4-stats)
 
@@ -450,7 +450,7 @@ It shows "Next up: **No upcoming events**" without a link. The template uses `@i
 
 ---
 
-## Task 5 (bonus) – Don't flood the server
+## Task 5 (bonus): Don't flood the server
 
 The change is two operators in the pipe in `event-list.ts` (full file under Task 3):
 

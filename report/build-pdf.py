@@ -2,7 +2,7 @@
 """Turn a lab report (.md) into a PDF, with the screenshots embedded.
 
 Usage (from the project root):
-    python3 report/build-pdf.py lab04-report.md
+    python3 report/build-pdf.py lab04-report.md [output-name]
 
 Images are written in the report as ![caption](report/lab04-screenshots/<name>)
 without an extension; the script uses <name>.png, .jpg or .jpeg, whichever exists.
@@ -21,21 +21,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm; }
-body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; }
-h1 { font-size: 20pt; margin: 0 0 4pt; color: #0a4a96; }
-h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #0a4a96; break-after: avoid; }
+* { font-size: 11pt !important; color: #000 !important; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+h1, h2, h3 { font-weight: 700; margin: 14pt 0 6pt; break-after: avoid; }
 h2:not(:first-of-type) { break-before: page; }
 p { margin: 5pt 0; }
-code { font: 9pt Menlo, Consolas, monospace; background: #f1f3f6; padding: 0 2pt; border-radius: 3px; }
-pre { font: 8.3pt/1.4 Menlo, Consolas, monospace; background: #f6f8fa; border: 1px solid #e1e4e8;
-      border-radius: 4px; padding: 7pt 9pt; white-space: pre-wrap; word-break: break-word; }
-pre code { background: none; padding: 0; font-size: inherit; }
-.file { margin: 10pt 0 0; font-size: 9pt; color: #555; break-after: avoid; }
+code, pre { font-family: Menlo, Consolas, monospace; }
+pre { line-height: 1.4; border: 1px solid #ccc; padding: 7pt 9pt;
+      white-space: pre-wrap; word-break: break-word; }
+.file { margin: 10pt 0 0; break-after: avoid; }
 figure { margin: 10pt 0; break-inside: avoid; }
-figure img { max-width: 100%; max-height: 120mm; border: 1px solid #ccc; border-radius: 4px; }
-figcaption { font-size: 9pt; color: #555; margin-top: 3pt; }
-.missing { border: 2px dashed #c00; color: #c00; padding: 18pt; text-align: center; border-radius: 4px; }
-.todo { background: #fff3a0; color: #8a5a00; font-weight: 700; }
+figure img { max-width: 100%; max-height: 120mm; border: 1px solid #ccc; }
+figcaption { margin-top: 3pt; }
+.missing { border: 2px dashed #000; padding: 18pt; text-align: center; }
+.todo { background: #fff3a0; font-weight: 700; }
 hr { display: none; }
 """
 
@@ -123,12 +122,13 @@ def convert(md: str) -> str:
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     src = ROOT / sys.argv[1]
+    out_name = sys.argv[2] if len(sys.argv) == 3 else src.stem
     body = convert(src.read_text())
     html_path = ROOT / "report" / (src.stem + ".html")
-    pdf_path = ROOT / "report" / (src.stem + ".pdf")
+    pdf_path = ROOT / "report" / (out_name + ".pdf")
     html_path.write_text(
         f'<!doctype html><html><head><meta charset="utf-8"><title>{src.stem}</title>'
         f"<style>{CSS}</style></head><body>{body}</body></html>"
