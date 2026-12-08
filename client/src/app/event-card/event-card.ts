@@ -10,5 +10,6 @@ import { CampusEvent } from '../campus-event';
 })
 export class EventCard {
   event = input.required<CampusEvent>();
-  interested = output<CampusEvent>();
+  favourite = input(false);
+  toggleFavourite = output<CampusEvent>();
 }

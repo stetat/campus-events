@@ -1,20 +1,49 @@
-<input
-  type="search"
-  placeholder="Search events…"
-  [value]="search()"
-  (input)="search.set($any($event.target).value)"
-/>
+<app-event-summary [events]="events()" />
 
-<p class="count">{{ visibleEvents().length }} of {{ events().length }} events</p>
+<div class="controls">
+  <input
+    type="search"
+    placeholder="Search events…"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
 
-@if (lastInterest(); as title) {
-  <p class="note">You are interested in: {{ title }}</p>
-}
+  <label>
+    Sort:
+    <select [value]="sortBy()" (change)="onSortChange($any($event.target).value)">
+      <option value="date">By date</option>
+      <option value="title">By title</option>
+    </select>
+  </label>
+</div>
 
+<p class="count">
+  {{ visibleEvents().length }} of {{ events().length }} events ·
+  ★ {{ favouriteCount() }} {{ favouriteCount() === 1 ? 'favourite' : 'favourites' }}
+</p>
+
+<h2>Upcoming</h2>
 <div class="grid">
-  @for (event of visibleEvents(); track event.id) {
-    <app-event-card [event]="event" (interested)="onInterested($event)" />
+  @for (event of upcomingEvents(); track event.id) {
+    <app-event-card
+      [event]="event"
+      [favourite]="isFavourite(event.id)"
+      (toggleFavourite)="toggleFavourite($event)"
+    />
   } @empty {
-    <p>No events match your search.</p>
+    <p>No upcoming events match your search.</p>
   }
 </div>
+
+@if (pastEvents().length > 0) {
+  <h2>Past</h2>
+  <div class="grid">
+    @for (event of pastEvents(); track event.id) {
+      <app-event-card
+        [event]="event"
+        [favourite]="isFavourite(event.id)"
+        (toggleFavourite)="toggleFavourite($event)"
+      />
+    }
+  </div>
+}

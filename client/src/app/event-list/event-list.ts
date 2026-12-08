@@ -1,9 +1,12 @@
 import { Component, computed, signal } from '@angular/core';
 import { CampusEvent } from '../campus-event';
 import { EventCard } from '../event-card/event-card';
+import { EventSummary } from '../event-summary/event-summary';
+
+type SortBy = 'date' | 'title';
 
 @Component({
-  imports: [EventCard],
+  imports: [EventCard, EventSummary],
   selector: 'app-event-list',
   styleUrl: './event-list.css',
   templateUrl: './event-list.html',
@@ -34,18 +37,76 @@ export class EventList {
       location: 'Student club',
       capacity: 30,
     },
+    {
+      id: 4,
+      title: 'Christmas market trip',
+      description: 'A guided evening walk through the market on the Main Square.',
+      date: '2026-12-05T17:00',
+      location: 'Meeting point: main gate',
+      capacity: 25,
+    },
+    {
+      id: 5,
+      title: 'Intro to Angular workshop',
+      description: 'Components, signals and templates in two hours.',
+      date: '2026-12-10T14:00',
+      location: 'Lab 105',
+      capacity: 20,
+    },
+    {
+      id: 6,
+      title: 'Career fair',
+      description: 'Talk to companies looking for interns and junior developers.',
+      date: '2027-01-14T10:00',
+      location: 'Sports hall',
+      capacity: 300,
+    },
+    {
+      id: 7,
+      title: 'Autumn film evening',
+      description: '',
+      date: '2026-09-30T20:00',
+      location: 'Aula, building B',
+      capacity: 80,
+    },
   ]);
 
   search = signal('');
+  sortBy = signal<SortBy>('date');
+  favourites = signal<number[]>([]);
 
+  // Filter by search, then sort a COPY of the filtered array.
   visibleEvents = computed(() => {
     const q = this.search().toLowerCase();
-    return this.events().filter((e) => e.title.toLowerCase().includes(q));
+    const sortBy = this.sortBy();
+    const filtered = this.events().filter((e) => e.title.toLowerCase().includes(q));
+    return [...filtered].sort((a, b) =>
+      sortBy === 'title' ? a.title.localeCompare(b.title) : a.date.localeCompare(b.date),
+    );
   });
 
-  lastInterest = signal<string | null>(null);
+  // An event is upcoming if its start time is now or later (date AND time are compared).
+  upcomingEvents = computed(() =>
+    this.visibleEvents().filter((e) => new Date(e.date).getTime() >= Date.now()),
+  );
 
-  onInterested(event: CampusEvent) {
-    this.lastInterest.set(event.title);
+  pastEvents = computed(() =>
+    this.visibleEvents().filter((e) => new Date(e.date).getTime() < Date.now()),
+  );
+
+  favouriteCount = computed(() => this.favourites().length);
+
+  isFavourite(id: number): boolean {
+    return this.favourites().includes(id);
+  }
+
+  toggleFavourite(event: CampusEvent) {
+    this.favourites.update((ids) =>
+      ids.includes(event.id) ? ids.filter((id) => id !== event.id) : [...ids, event.id],
+    );
+  }
+
+  onSortChange(value: string) {
+    this.sortBy.set(value as SortBy);
   }
 }

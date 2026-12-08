@@ -1,17 +1,26 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
 input {
-  width: 100%;
+  flex: 1;
   max-width: 24rem;
   padding: 0.5rem 0.75rem;
   font: inherit;
   border: 1px solid #ccc;
   border-radius: 999px;
 }
+select {
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+}
 .count {
   color: #666;
 }
-.note {
-  padding: 0.5rem 0.75rem;
-  background: #edf2f9;
+h2 {
+  margin: 1.5rem 0 0.75rem;
 }
 .grid {
   display: grid;
