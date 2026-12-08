@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
@@ -15,12 +16,21 @@ export class EventDetail implements OnInit {
 
   id = input.required<string>();
   event = signal<CampusEvent | null>(null);
+  notFound = signal(false);
   error = signal<string | null>(null);
 
   ngOnInit() {
     this.api.getOne(Number(this.id())).subscribe({
       next: (event) => this.event.set(event),
-      error: () => this.error.set('This event does not exist.'),
+      error: (err: HttpErrorResponse) => {
+        // The API answers 404 when no event has this id.
+        // Any other failure (status 0 = server down) is a different problem.
+        if (err.status === 404) {
+          this.notFound.set(true);
+        } else {
+          this.error.set('Could not load this event. Is the server running?');
+        }
+      },
     });
   }
 }

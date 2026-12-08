@@ -4,3 +4,10 @@
 .error {
   color: #b00020;
 }
+.not-found {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.not-found p {
+  color: #666;
+}
