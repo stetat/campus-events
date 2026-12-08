@@ -20,7 +20,9 @@
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
-  <app-event-summary [events]="events()" />
+  @if (stats(); as s) {
+    <app-event-summary [stats]="s" />
+  }
 
   <p class="count">
     {{ events().length }} {{ events().length === 1 ? 'event' : 'events' }}

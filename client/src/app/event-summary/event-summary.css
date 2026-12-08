@@ -7,3 +7,10 @@
   background: #edf2f9;
   border-radius: 8px;
 }
+a {
+  font-weight: 700;
+  color: #0a4a96;
+}
+.when {
+  color: #666;
+}

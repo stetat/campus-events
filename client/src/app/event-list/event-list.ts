@@ -4,6 +4,7 @@ import { catchError, of, switchMap, tap } from 'rxjs';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
 import { EventCard } from '../event-card/event-card';
+import { EventStats } from '../event-stats';
 import { EventSummary } from '../event-summary/event-summary';
 
 type SortBy = 'date' | 'title';
@@ -22,6 +23,7 @@ export class EventList {
   error = signal<string | null>(null);
   search = signal('');
   sortBy = signal<SortBy>('date');
+  stats = signal<EventStats | null>(null);
 
   // The server already filtered by the search text; here we only sort a COPY.
   visibleEvents = computed(() => {
@@ -41,6 +43,13 @@ export class EventList {
   );
 
   constructor() {
+    // Stats are about ALL events, so they are loaded once and do not follow the search.
+    // If this fails we simply hide the box; the list shows its own error.
+    this.api.getStats().subscribe({
+      next: (stats) => this.stats.set(stats),
+      error: () => this.stats.set(null),
+    });
+
     // toObservable turns the search signal into a stream: it emits the current
     // text once at the start, and again every time the user changes it.
     toObservable(this.search)
