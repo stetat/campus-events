@@ -16,9 +16,9 @@ Name: Darkhan
 
 ![The details page after saving the edit](report/lab05-screenshots/t1-edited)
 
-![Clicking Delete: the browser asks for confirmation first](report/lab05-screenshots/t1-delete-confirm)
+![Clicking Delete: the browser asks for confirmation first (shown here on the Welcome party event)](report/lab05-screenshots/t1-delete-confirm)
 
-![The list after deleting: the event is gone](report/lab05-screenshots/t1-deleted)
+![The list after deleting the chess tournament: it is gone](report/lab05-screenshots/t1-deleted)
 
 ![Capacity 2.5: the message comes from the server](report/lab05-screenshots/t1-server-says)
 
