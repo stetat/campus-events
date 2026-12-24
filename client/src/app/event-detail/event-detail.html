@@ -13,6 +13,7 @@
 
   <div class="actions">
     <a [routerLink]="['/events', e.id, 'edit']">Edit</a>
+    <button type="button" routerLink="/events/new" [queryParams]="{ copy: e.id }">Duplicate</button>
     <button type="button" (click)="remove()">Delete</button>
   </div>
 } @else if (notFound()) {
