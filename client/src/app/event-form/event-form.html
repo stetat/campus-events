@@ -1,0 +1,46 @@
+<a routerLink="/">← All events</a>
+<h1>{{ id() ? 'Edit event' : 'New event' }}</h1>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <label>
+    Title
+    <input formControlName="title" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <p class="field-error">The title needs at least 3 characters.</p>
+  }
+
+  <label>
+    Description
+    <textarea formControlName="description" rows="4"></textarea>
+  </label>
+
+  <label>
+    Date and time
+    <input type="datetime-local" formControlName="date" />
+  </label>
+  @if (form.controls.date.touched && form.controls.date.invalid) {
+    <p class="field-error">Pick a date and time.</p>
+  }
+
+  <label>
+    Location
+    <input formControlName="location" />
+  </label>
+
+  <label>
+    Capacity
+    <input type="number" formControlName="capacity" min="1" />
+  </label>
+  @if (form.controls.capacity.touched && form.controls.capacity.invalid) {
+    <p class="field-error">Capacity must be at least 1.</p>
+  }
+
+  @if (serverError()) {
+    <p class="server-error">Server says: {{ serverError() }}</p>
+  }
+
+  <button type="submit" [disabled]="saving()">
+    {{ saving() ? 'Saving…' : 'Save event' }}
+  </button>
+</form>

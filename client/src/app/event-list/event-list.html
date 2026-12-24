@@ -1,18 +1,21 @@
-<div class="controls">
-  <input
-    type="search"
-    placeholder="Search events…"
-    [value]="search()"
-    (input)="search.set($any($event.target).value)"
-  />
+<div class="toolbar">
+  <div class="controls">
+    <input
+      type="search"
+      placeholder="Search events…"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
 
-  <label>
-    Sort:
-    <select [value]="sortBy()" (change)="onSortChange($any($event.target).value)">
-      <option value="date">By date</option>
-      <option value="title">By title</option>
-    </select>
-  </label>
+    <label>
+      Sort:
+      <select [value]="sortBy()" (change)="onSortChange($any($event.target).value)">
+        <option value="date">By date</option>
+        <option value="title">By title</option>
+      </select>
+    </label>
+  </div>
+  <a routerLink="/events/new">+ New event</a>
 </div>
 
 @if (loading() && events().length === 0) {

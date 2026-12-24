@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
 
@@ -13,6 +13,7 @@ import { EventApi } from '../event-api';
 })
 export class EventDetail implements OnInit {
   private api = inject(EventApi);
+  private router = inject(Router);
 
   id = input.required<string>();
   event = signal<CampusEvent | null>(null);
@@ -32,5 +33,12 @@ export class EventDetail implements OnInit {
         }
       },
     });
+  }
+
+  remove() {
+    if (!confirm('Delete this event? This cannot be undone.')) {
+      return;
+    }
+    this.api.delete(Number(this.id())).subscribe(() => this.router.navigate(['/']));
   }
 }

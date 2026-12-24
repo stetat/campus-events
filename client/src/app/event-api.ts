@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CampusEvent } from './campus-event';
+import { CampusEvent, NewCampusEvent } from './campus-event';
 import { EventStats } from './event-stats';
 
 const API_URL = 'http://localhost:3000/api';
@@ -23,6 +23,18 @@ export class EventApi {
 
   getOne(id: number): Observable<CampusEvent> {
     return this.http.get<CampusEvent>(`${API_URL}/events/${id}`);
+  }
+
+  create(event: NewCampusEvent): Observable<CampusEvent> {
+    return this.http.post<CampusEvent>(`${API_URL}/events`, event);
+  }
+
+  update(id: number, event: NewCampusEvent): Observable<CampusEvent> {
+    return this.http.put<CampusEvent>(`${API_URL}/events/${id}`, event);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/events/${id}`);
   }
 
   getStats(): Observable<EventStats> {

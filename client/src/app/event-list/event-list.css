@@ -1,4 +1,11 @@
+.toolbar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
 .controls {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;

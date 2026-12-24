@@ -11,3 +11,8 @@
 .not-found p {
   color: #666;
 }
+.actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}

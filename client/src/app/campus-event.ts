@@ -6,3 +6,5 @@ export interface CampusEvent {
   location: string;
   capacity: number;
 }
+
+export type NewCampusEvent = Omit<CampusEvent, 'id'>;

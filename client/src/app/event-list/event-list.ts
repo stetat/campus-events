@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { CampusEvent } from '../campus-event';
 import { EventApi } from '../event-api';
@@ -10,7 +11,7 @@ import { EventSummary } from '../event-summary/event-summary';
 type SortBy = 'date' | 'title';
 
 @Component({
-  imports: [EventCard, EventSummary],
+  imports: [EventCard, EventSummary, RouterLink],
   selector: 'app-event-list',
   styleUrl: './event-list.css',
   templateUrl: './event-list.html',
